@@ -45,3 +45,34 @@ def test_native_ada_50m_profile_is_original_architecture_and_near_target():
         len(block.ffn.experts) == 4 and block.ffn.energy_memory.energy_mem.shape == (128, 384)
         for block in model.layers
     )
+
+
+def test_native_ada_50m_cpu_backward_updates_real_mamba_attention_and_memory():
+    # Deliberately a single tiny training step. This tests the actual 49M
+    # parameter architecture without claiming natural-language convergence.
+    torch.manual_seed(2026)
+    torch.set_num_threads(min(torch.get_num_threads(), 4))
+    model = ADAForCausalLM(make_config("ada50m", seq_length=8)).train()
+    for block in model.layers:
+        block.ffn.router_noise = False
+    sample = torch.tensor([[5, 7, 11, 13]], dtype=torch.long)
+    probes = {
+        "mamba": model.layers[0].mixer.in_proj.weight,
+        "attention": model.layers[1].mixer.q_proj.weight,
+        "router": model.layers[0].ffn.W_r.weight,
+        "memory": model.layers[0].ffn.energy_memory.energy_mem,
+    }
+    before = {key: param.detach().clone() for key, param in probes.items()}
+    optimizer = torch.optim.SGD(model.parameters(), lr=1e-3)
+    optimizer.zero_grad(set_to_none=True)
+    result = model(sample, labels=sample)
+    total = result.loss + 0.01 * result.auxiliary_loss
+    assert torch.isfinite(total)
+    total.backward()
+    for name, param in probes.items():
+        assert param.grad is not None, name
+        assert torch.isfinite(param.grad).all(), name
+        assert param.grad.abs().max() > 0, name
+    optimizer.step()
+    for name, param in probes.items():
+        assert torch.count_nonzero(param.detach() - before[name]) > 0, name
