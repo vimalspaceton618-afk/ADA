@@ -8,7 +8,7 @@ Mamba-2 reference SSD, TensorNet causal attention, top-1 MoE, and Energy Memory.
 In a Kaggle Notebook, enable **GPU** and **Internet** in Settings, then:
 
 ```python
-!git clone -q https://github.com/vimalspaceton618-afk/ADA.git
+!git clone -q --branch feat/ada-native-trainability-gate-20261202 --single-branch https://github.com/vimalspaceton618-afk/ADA.git
 %cd /kaggle/working/ADA
 !python -m pip install -q -e ".[pretraining]"
 !python scripts/ada_trainability_gate.py --profile tiny --device cuda --steps 10 --output-dir /kaggle/working/ada_tiny
