@@ -66,7 +66,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--curated-release", type=Path)
     p.add_argument("--curated-release-sha256")
     p.add_argument("--release-status-registry", type=Path)
-    p.add_argument("--model-profile", choices=("pilot", "smoke"), default="pilot")
+    p.add_argument("--model-profile", choices=("pilot", "smoke", "ada50m"), default="pilot")
     p.add_argument("--max-train-tokens", type=int, help="Exact curated active-target budget.")
     p.add_argument("--targets-per-step", type=int, help="Cap and require this many active targets per curated batch.")
     p.add_argument("--evaluate-test", action="store_true", help="Evaluate a completed curated checkpoint on test only.")
@@ -371,6 +371,17 @@ def dataset_metadata(release: TrainingRelease | None) -> dict:
 
 
 def make_model_config(tokenizer: Tokenizer, args: argparse.Namespace) -> ADAConfig:
+    if args.model_profile == "ada50m":
+        # Exact native ADA: reference Mamba-2 + TensorNet + MoE + Energy Memory.
+        # Reuse the trainability gate configuration instead of substituting
+        # NVIDIA's unrelated Megatron native hybrid layers.
+        from scripts.ada_trainability_gate import make_config
+        cfg = make_config("ada50m", seq_length=args.sequence_length + 1)
+        return ADAConfig.from_dict({
+            **cfg.to_dict(),
+            "vocab_size": tokenizer.get_vocab_size(),
+            "pad_token_id": tokenizer.token_to_id("<|pad|>"),
+        })
     if args.model_profile == "smoke":
         return ADAConfig(
             vocab_size=tokenizer.get_vocab_size(),
