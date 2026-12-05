@@ -165,6 +165,17 @@ class ADAReleaseIntegrationTests(unittest.TestCase):
             ).splitlines()
             self.assertEqual(len(lines), manifest["split_counts"][release_split])
             self.assertTrue(all("text" in json.loads(line) for line in lines))
+        # Exercise the real release-tokenizer conversion on the same fixture.
+        tokenizer_cell = dict(notebook_cells())[9]
+        g["TOKENIZER_DIR"] = self.tars_work / "tokenizer"
+        exec(compile(ast.parse(tokenizer_cell), "TARS_tokenizer_adapter", "exec"), g)
+        from tokenizers import Tokenizer
+        from transformers import AutoTokenizer
+        token_report = g["prepare_megatron_tokenizer"](strict_vocab=False)
+        self.assertTrue(token_report["mapping_equal"])
+        original = Tokenizer.from_file(str(self.output / "tokenizer.json"))
+        converted = AutoTokenizer.from_pretrained(str(g["TOKENIZER_DIR"]), use_fast=True)
+        self.assertEqual(converted.get_vocab(), original.get_vocab())
         with self.assertRaises(FileExistsError):
             g["export_ada_documents"](strict_vocab=False)
 
