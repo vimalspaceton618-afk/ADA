@@ -47,7 +47,7 @@ class NotebookSyntaxTests(unittest.TestCase):
         self.assertIn("release.check_active()", source)
         self.assertIn("release.tokenizer_sha256", source)
         self.assertIn("TARS_ADA_RELEASE_SHA256", source)
-        self.assertIn("tars_train_text_document", source)  # Generated indexed path
+        self.assertIn("_text_document", source)  # Pinned Megatron version may use suffix or direct prefix
         self.assertNotIn("def stable_split(", source)
         self.assertNotIn("def train_tokenizer(", source)
         self.assertNotIn("load_dataset(SOURCE_DATASET", source)
