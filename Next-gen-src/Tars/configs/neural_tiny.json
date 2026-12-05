@@ -1,0 +1,12 @@
+{
+  "vocab_size": 260,
+  "max_seq_len": 256,
+  "d_model": 64,
+  "n_layers": 2,
+  "n_heads": 4,
+  "d_ff": 128,
+  "n_experts": 4,
+  "top_k": 2,
+  "dropout": 0.0,
+  "router_aux_weight": 0.01
+}

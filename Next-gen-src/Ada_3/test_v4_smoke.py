@@ -1,0 +1,23 @@
+import sys  
+import torch  
+from ada_v4 import ADA, ADAConfig, count_parameters  
+cfg = ADAConfig(vocab_size=512, d_model=64, n_heads=4, n_kv_heads=2, n_layers=4, mamba_d_state=8, mamba_d_conv=4, mamba_expand=2, mamba_n_heads=8, d_ff=128, n_experts=4, n_active_experts=2, n_shared_experts=2, moe_d_ff=64, max_seq_len=32, n_mtp=2, mtp_loss_weights=[1.0,0.5], dropout=0.0, use_diffusion_head=False, use_retrieval=False, use_fp8=False, activation_checkpointing=False)  
+device = torch.device('cpu')  
+model = ADA(cfg).to(device)  
+counts = count_parameters(model)  
+print(f'Total: {counts[\"total\"]:,}')  
+print(f'Active: {counts[\"active_per_token\"]:,}')  
+print(f'Pattern: {cfg.block_pattern}')  
+batch = torch.randint(0, cfg.vocab_size, (2, 16), device=device)  
+logits, mtp_logits, expert_loads, diff_logits = model(batch)  
+print(f'Logits: {logits.shape}')  
+print(f'MTP: {len(mtp_logits)} heads')  
+print(f'Loads: {len(expert_loads)}')  
+loss, metrics = model.compute_loss(batch)  
+print(f'Loss: {loss.item():.4f}')  
+print(f'Metrics: {metrics}')  
+loss.backward()  
+print('Backward OK')  
+out = model.generate(batch[:1,:4], max_new_tokens=8, temperature=0.8)  
+print(f'Gen: {out.shape}')  
+print('PASS')  

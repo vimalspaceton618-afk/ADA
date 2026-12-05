@@ -1,0 +1,9 @@
+{
+  "device": "cpu",
+  "threads": 2,
+  "model_backend": "heuristic",
+  "database": "data/tars.db",
+  "max_evidence": 6,
+  "risk_default": "low"
+}
+

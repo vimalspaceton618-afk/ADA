@@ -1,0 +1,33 @@
+{
+  "model": {
+    "vocab_size": 260,
+    "max_seq_len": 512,
+    "d_model": 256,
+    "n_layers": 6,
+    "n_heads": 8,
+    "d_ff": 1024,
+    "n_experts": 4,
+    "top_k": 2,
+    "dropout": 0.0,
+    "router_aux_weight": 0.01
+  },
+  "training": {
+    "steps": 1000,
+    "learning_rate": 0.0003,
+    "sequence_length": 512,
+    "seed": 7,
+    "device": "cuda",
+    "batch_size": 4,
+    "gradient_accumulation_steps": 4,
+    "validation_fraction": 0.1,
+    "eval_interval": 100,
+    "eval_steps": 4,
+    "warmup_steps": 50,
+    "weight_decay": 0.1,
+    "max_grad_norm": 1.0,
+    "amp": true,
+    "pin_memory": true,
+    "checkpoint_path": "checkpoints/tars_t4.pt",
+    "checkpoint_interval": 100
+  }
+}

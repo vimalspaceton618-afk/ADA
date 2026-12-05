@@ -1,0 +1,8 @@
+{
+  "device": "auto",
+  "model_backend": "adapter",
+  "mixed_precision": true,
+  "gradient_accumulation_steps": 1,
+  "database": "data/tars.db"
+}
+

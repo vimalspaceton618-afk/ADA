@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tars-research"
+version = "0.1.0"
+description = "Dependency-light research intelligence kernel for TARS"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+embodied = [
+  "numpy>=1.24",
+  "gymnasium>=0.29",
+  "stable-baselines3>=2.3",
+]
+
+[project.scripts]
+tars = "tars.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tars*"]

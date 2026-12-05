@@ -1,0 +1,9 @@
+{
+  "device": "distributed",
+  "model_backend": "adapter",
+  "launcher": "torchrun-or-ray",
+  "checkpoint_strategy": "resumable",
+  "experiment_tracking": "manifest-first",
+  "database": "shared/data/tars.db"
+}
+

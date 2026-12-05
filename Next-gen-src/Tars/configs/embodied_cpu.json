@@ -1,0 +1,16 @@
+{
+  "stage": "state",
+  "seed": 7,
+  "device": "cpu",
+  "demo_episodes": 16,
+  "validation_fraction": 0.1,
+  "test_fraction": 0.1,
+  "world_model_epochs": 2,
+  "imitation_epochs": 2,
+  "planner_distillation_episodes": 0,
+  "ppo_steps": 0,
+  "batch_size": 32,
+  "learning_rate": 0.0003,
+  "checkpoint_path": "checkpoints/tars_embodied_cpu.pt",
+  "dataset_dir": "embodied_runs/cpu_state"
+}

@@ -1,0 +1,16 @@
+{
+  "stage": "state",
+  "seed": 7,
+  "device": "cuda",
+  "demo_episodes": 512,
+  "validation_fraction": 0.1,
+  "test_fraction": 0.1,
+  "world_model_epochs": 20,
+  "imitation_epochs": 20,
+  "planner_distillation_episodes": 64,
+  "ppo_steps": 10000,
+  "batch_size": 128,
+  "learning_rate": 0.0003,
+  "checkpoint_path": "checkpoints/tars_embodied.pt",
+  "dataset_dir": "embodied_runs/t4_state"
+}
