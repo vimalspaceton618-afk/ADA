@@ -52,6 +52,22 @@ class NotebookSyntaxTests(unittest.TestCase):
         self.assertNotIn("def train_tokenizer(", source)
         self.assertNotIn("load_dataset(SOURCE_DATASET", source)
 
+    def test_compile_tars_and_pinned_curator_sources(self):
+        # Syntax compile each Python source file line-by-line without import side effects.
+        trees = [ROOT / "Next-gen-src/Tars/tars"]
+        curator = os.environ.get("ADA_DATASETS_CHECKOUT")
+        if curator:
+            trees.append(Path(curator) / "src/ada_datasets")
+        total = 0
+        for tree in trees:
+            self.assertTrue(tree.is_dir(), str(tree))
+            for source in sorted(tree.rglob("*.py")):
+                with self.subTest(source=str(source)):
+                    text = source.read_text(encoding="utf-8")
+                    compile(ast.parse(text, filename=str(source)), filename=str(source), mode="exec")
+                    total += 1
+        self.assertGreaterEqual(total, 15)
+
     def test_scaled_reference_parameter_formula(self):
         from dataclasses import asdict, dataclass
         from pathlib import Path
